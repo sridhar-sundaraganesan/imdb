@@ -5,6 +5,7 @@ const colors = require('colors')
 const imdbRoutes = require('./routes/imdb')
 const connectDB = require('./config/db')
 const morgan = require('morgan')
+const errorHandler = require('./middleware/error')
 
 dotenv.config({ path: './config/config.env' })
 const PORT = process.env.PORT || 4010
@@ -15,6 +16,8 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(express.json())
 app.use(imdbRoutes)
+
+app.use(errorHandler)
 
 connectDB()
 

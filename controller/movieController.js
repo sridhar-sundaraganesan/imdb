@@ -1,5 +1,5 @@
+const ErrorResponse = require('../utils/errorResponse')
 const Movies = require('../models/schema')
-
 
 //@Desc Get all movies from Database
 //method / GET/api/v1/movies
@@ -8,7 +8,7 @@ exports.getAllMovies = async (req, res, next) => {
     const movies = await Movies.find()
     res.status(200).json({ success: true, data: movies })
   } catch (err) {
-    res.status(400).json({ success: false, data: 'No such data' })
+    next(err)
   }
 }
 
@@ -17,9 +17,14 @@ exports.getAllMovies = async (req, res, next) => {
 exports.getMovieByID = async (req, res, next) => {
   try {
     const movie = await Movies.findById(req.params.id)
+
+    if (!movie) {
+      return next(new ErrorResponse(`Movie not found with id of ${req.params.id}`, 404))
+    }
+
     res.status(200).json({ data: movie })
   } catch (err) {
-    res.status(400).json({ data: 'No data' })
+    next(err)
   }
 }
 
@@ -30,7 +35,7 @@ exports.createMovie = async (req, res, next) => {
     const movie = await Movies.create(req.body)
     res.status(201).json({ success: true, data: movie })
   } catch (err) {
-    res.status(400).json({ success: false, error: err.message })
+    next(err)
   }
 }
 
@@ -39,9 +44,14 @@ exports.createMovie = async (req, res, next) => {
 exports.updateMovie = async (req, res, next) => {
   try {
     const movie = await Movies.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
+
+    if (!movie) {
+      return next(new ErrorResponse(`Movie not found with id of ${req.params.id}`, 404))
+    }
+
     res.status(200).json({ success: true, data: movie })
   } catch (err) {
-    res.status(400).json({ success: false, data: 'Data not updated' })
+    next(err)
   }
 }
 
@@ -50,8 +60,13 @@ exports.updateMovie = async (req, res, next) => {
 exports.deleteMovie = async (req, res, next) => {
   try {
     const movie = await Movies.findByIdAndDelete(req.params.id)
+
+    if (!movie) {
+      return next(new ErrorResponse(`Movie not found with id of ${req.params.id}`, 404))
+    }
+
     res.status(200).json({ success: true, data: 'Data deleted' })
   } catch (err) {
-    res.status(400).json({ success: false, data: [] })
+    next(err)
   }
 }
